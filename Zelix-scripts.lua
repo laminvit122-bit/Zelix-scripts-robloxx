@@ -376,7 +376,7 @@ make("TextLabel", {
 	Size = UDim2.new(0.7, 0, 0, 16),
 	Position = UDim2.new(0, 0, 0, 24),
 	BackgroundTransparency = 1,
-	Text = "Демонстрационные карточки",
+	Text = "Поддерживаемые игры",
 	TextColor3 = Palette.TextDim,
 	TextSize = 11,
 	Font = Enum.Font.Gotham,
@@ -401,7 +401,7 @@ make("TextLabel", {
 	Name = "PillText",
 	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
-	Text = "6 ITEMS",
+	Text = "4 GAMES",
 	TextColor3 = Palette.RoseGlow,
 	TextSize = 10,
 	Font = Enum.Font.GothamBold,
@@ -424,32 +424,30 @@ local scroll = make("ScrollingFrame", {
 }, content)
 
 make("UIGridLayout", {
-	CellSize = UDim2.new(0.5, -7, 0, 92),
-	CellPadding = UDim2.new(0, 14, 0, 12),
+	CellSize = UDim2.new(0.5, -7, 0, 104),
+	CellPadding = UDim2.new(0, 14, 0, 14),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	FillDirectionMaxCells = 2,
 }, scroll)
 
 make("UIPadding", {
-	PaddingTop = UDim.new(0, 4),
+	PaddingTop = UDim.new(0, 6),
 	PaddingBottom = UDim.new(0, 10),
 	PaddingLeft = UDim.new(0, 3),
 	PaddingRight = UDim.new(0, 6),
 }, scroll)
 
--- Demo Cards (Pure Visual Layout)
-local cardsData = {
-	{ title = "Авто-трекинг цели", desc = "Демо-модуль наведения", glyph = "◎", active = true },
-	{ title = "Векторная математика", desc = "Демо-блок расчётов", glyph = "◈", active = false },
-	{ title = "Чтение памяти", desc = "Демо-индикатор данных", glyph = "▣", active = false },
-	{ title = "Скрипт автоматизации", desc = "Демо-цикл действий", glyph = "⚡", active = true },
-	{ title = "Интерфейсный узел", desc = "Демо-элемент меню", glyph = "❖", active = false },
-	{ title = "Профиль темы", desc = "Демо-пресет стиля", glyph = "✦", active = false },
+-- Games List (Pure Visual Layout)
+local gamesData = {
+	{ title = "99 Nights in the Forest", desc = "Слот скрипта для игры", glyph = "🌲", active = true },
+	{ title = "violence district", desc = "Слот скрипта для игры", glyph = "⚔", active = false },
+	{ title = "murder mystery 2", desc = "Слот скрипта для игры", glyph = "◈", active = false },
+	{ title = "Build A Boat For Treasure", desc = "Слот скрипта для игры", glyph = "⚓", active = true },
 }
 
-for idx, item in ipairs(cardsData) do
+for idx, item in ipairs(gamesData) do
 	local card = make("Frame", {
-		Name = "Card_" .. tostring(idx),
+		Name = "GameCard_" .. tostring(idx),
 		LayoutOrder = idx,
 		BackgroundColor3 = Palette.Burgundy,
 		BackgroundTransparency = 0.22,
@@ -497,22 +495,23 @@ for idx, item in ipairs(cardsData) do
 
 	make("TextLabel", {
 		Name = "CardTitle",
-		Size = UDim2.new(1, -118, 0, 20),
-		Position = UDim2.new(0, 60, 0, 18),
+		Size = UDim2.new(1, -118, 0, 34),
+		Position = UDim2.new(0, 60, 0, 16),
 		BackgroundTransparency = 1,
 		Text = item.title,
 		TextColor3 = Palette.TextMain,
 		TextSize = 13,
 		Font = Enum.Font.GothamBold,
+		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
+		TextYAlignment = Enum.TextYAlignment.Center,
 		ZIndex = 7,
 	}, card)
 
 	make("TextLabel", {
 		Name = "CardDesc",
-		Size = UDim2.new(1, -118, 0, 20),
-		Position = UDim2.new(0, 60, 0, 39),
+		Size = UDim2.new(1, -118, 0, 18),
+		Position = UDim2.new(0, 60, 0, 54),
 		BackgroundTransparency = 1,
 		Text = item.desc,
 		TextColor3 = Palette.TextDim,
