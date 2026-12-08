@@ -1,615 +1,507 @@
--- ZELIX SCRIPTS | Visual Interface Shell (Luau)
+-- ZELIX SCRIPTS | Pure Visual Interface (Luau)
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
--- Cleanup existing instance if re-executed
-local existingGui = playerGui:FindFirstChild("ZelixScriptsGui")
+local existingGui = playerGui:FindFirstChild("ZelixScriptsVisual")
 if existingGui then
 	existingGui:Destroy()
 end
 
--- Palette & Visual Tokens
-local Theme = {
-	BgDark = Color3.fromRGB(16, 6, 9),
-	PanelGlass = Color3.fromRGB(28, 10, 15),
-	PanelElevated = Color3.fromRGB(38, 13, 20),
-	CardBg = Color3.fromRGB(32, 11, 17),
-	CardHover = Color3.fromRGB(46, 15, 24),
-	CrimsonBright = Color3.fromRGB(220, 38, 68),
-	CrimsonDeep = Color3.fromRGB(120, 16, 34),
-	BurgundyAccent = Color3.fromRGB(158, 22, 46),
-	BorderSubtle = Color3.fromRGB(115, 24, 42),
-	BorderActive = Color3.fromRGB(235, 52, 82),
-	TextPrimary = Color3.fromRGB(248, 242, 244),
-	TextSecondary = Color3.fromRGB(185, 155, 163),
-	TextMuted = Color3.fromRGB(130, 102, 110),
-	ToggleOffBg = Color3.fromRGB(54, 20, 29),
-	ToggleOnBg = Color3.fromRGB(205, 32, 62),
-	KnobColor = Color3.fromRGB(255, 250, 252),
+local Palette = {
+	Void = Color3.fromRGB(11, 4, 7),
+	Obsidian = Color3.fromRGB(20, 7, 11),
+	Burgundy = Color3.fromRGB(42, 10, 18),
+	Wine = Color3.fromRGB(78, 14, 28),
+	Crimson = Color3.fromRGB(214, 28, 58),
+	RoseGlow = Color3.fromRGB(255, 68, 98),
+	StrokeSoft = Color3.fromRGB(128, 22, 42),
+	StrokeBright = Color3.fromRGB(235, 48, 78),
+	TextMain = Color3.fromRGB(252, 246, 248),
+	TextDim = Color3.fromRGB(186, 152, 160),
+	TextSub = Color3.fromRGB(132, 98, 108),
+	SwitchTrack = Color3.fromRGB(48, 13, 22),
+	SwitchKnob = Color3.fromRGB(255, 248, 250),
 }
 
-local TweenInfoFast = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local TweenInfoSmooth = TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local TweenInfoSpring = TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-
--- Helper: Create UI Element
-local function create(className, props, parent)
-	local inst = Instance.new(className)
+local function make(className, props, parent)
+	local obj = Instance.new(className)
 	for k, v in pairs(props or {}) do
-		inst[k] = v
+		obj[k] = v
 	end
 	if parent then
-		inst.Parent = parent
+		obj.Parent = parent
 	end
-	return inst
+	return obj
 end
 
-local function addCorner(parent, radius)
-	return create("UICorner", {
-		CornerRadius = UDim.new(0, radius or 10),
-	}, parent)
+local function round(parent, px)
+	return make("UICorner", { CornerRadius = UDim.new(0, px) }, parent)
 end
 
-local function addStroke(parent, color, thickness, transparency)
-	return create("UIStroke", {
-		Color = color or Theme.BorderSubtle,
+local function border(parent, color, thickness, transparency, mode)
+	return make("UIStroke", {
+		Color = color or Palette.StrokeSoft,
 		Thickness = thickness or 1,
-		Transparency = transparency or 0.35,
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Transparency = transparency or 0.3,
+		ApplyStrokeMode = mode or Enum.ApplyStrokeMode.Border,
 	}, parent)
 end
 
-local function addGradient(parent, c0, c1, rotation)
-	return create("UIGradient", {
+local function gradient(parent, c0, c1, rot, transSeq)
+	return make("UIGradient", {
 		Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, c0),
 			ColorSequenceKeypoint.new(1, c1),
 		}),
-		Rotation = rotation or 90,
+		Rotation = rot or 90,
+		Transparency = transSeq,
 	}, parent)
 end
 
 -- Root ScreenGui
-local screenGui = create("ScreenGui", {
-	Name = "ZelixScriptsGui",
+local screenGui = make("ScreenGui", {
+	Name = "ZelixScriptsVisual",
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	IgnoreGuiInset = true,
 }, playerGui)
 
--- Main Window Container
-local mainWindow = create("Frame", {
+-- Main Window
+local window = make("Frame", {
 	Name = "MainWindow",
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(0.5, 0, 0.5, 0),
-	Size = UDim2.new(0, 680, 0, 430),
-	BackgroundColor3 = Theme.BgDark,
-	BackgroundTransparency = 0.08,
+	Size = UDim2.new(0, 700, 0, 440),
+	BackgroundColor3 = Palette.Obsidian,
+	BackgroundTransparency = 0.06,
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 }, screenGui)
 
-addCorner(mainWindow, 16)
-local mainStroke = addStroke(mainWindow, Theme.BorderSubtle, 1.2, 0.25)
-addGradient(mainWindow, Color3.fromRGB(26, 8, 13), Color3.fromRGB(12, 4, 7), 135)
+round(window, 18)
+border(window, Palette.StrokeBright, 1.35, 0.22)
+gradient(window, Palette.Burgundy, Palette.Void, 135)
 
--- Responsive Scale for Mobile & Desktop
-local uiScale = create("UIScale", {
-	Scale = 0.85,
-}, mainWindow)
-
-local function updateScale()
-	local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-	local targetW = 680
-	local targetH = 430
-	local scaleX = (viewport.X * 0.92) / targetW
-	local scaleY = (viewport.Y * 0.88) / targetH
-	local computed = math.clamp(math.min(scaleX, scaleY, 1.15), 0.52, 1.15)
-	uiScale.Scale = computed
+-- Responsive Scale
+local scale = make("UIScale", { Scale = 0.85 }, window)
+local function syncScale()
+	local cam = workspace.CurrentCamera
+	local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
+	local s = math.clamp(math.min((vp.X * 0.92) / 700, (vp.Y * 0.88) / 440, 1.15), 0.5, 1.15)
+	scale.Scale = s
 end
-
-updateScale()
+syncScale()
 if workspace.CurrentCamera then
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(syncScale)
 end
 
--- Subtle Ambient Glow Decorators (No external images)
-local topGlow = create("Frame", {
-	Name = "TopGlow",
-	Size = UDim2.new(1, 0, 0, 90),
+-- Ambient Crimson Glow Layer
+local topAura = make("Frame", {
+	Name = "TopAura",
+	Size = UDim2.new(1, 0, 0, 120),
 	Position = UDim2.new(0, 0, 0, 0),
-	BackgroundColor3 = Theme.CrimsonDeep,
-	BackgroundTransparency = 0.72,
+	BackgroundColor3 = Palette.Crimson,
+	BackgroundTransparency = 0.78,
 	BorderSizePixel = 0,
 	ZIndex = 1,
-}, mainWindow)
-addGradient(topGlow, Theme.CrimsonBright, Theme.BgDark, 90)
-create("UIGradient", {
-	Transparency = NumberSequence.new({
+}, window)
+gradient(
+	topAura,
+	Palette.RoseGlow,
+	Palette.Wine,
+	90,
+	NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 0.55),
 		NumberSequenceKeypoint.new(1, 1),
-	}),
-	Rotation = 90,
-}, topGlow)
+	})
+)
 
--- Top Header Bar
-local headerBar = create("Frame", {
-	Name = "HeaderBar",
-	Size = UDim2.new(1, 0, 0, 52),
+-- Header Bar
+local header = make("Frame", {
+	Name = "Header",
+	Size = UDim2.new(1, 0, 0, 56),
 	Position = UDim2.new(0, 0, 0, 0),
-	BackgroundColor3 = Theme.PanelGlass,
+	BackgroundColor3 = Palette.Burgundy,
 	BackgroundTransparency = 0.35,
 	BorderSizePixel = 0,
 	ZIndex = 4,
-}, mainWindow)
-addCorner(headerBar, 16)
+}, window)
+round(header, 18)
+gradient(header, Palette.Wine, Palette.Obsidian, 0)
 
-local headerDivider = create("Frame", {
-	Name = "HeaderDivider",
-	Size = UDim2.new(1, -24, 0, 1),
-	Position = UDim2.new(0, 12, 1, -1),
-	BackgroundColor3 = Theme.BorderSubtle,
-	BackgroundTransparency = 0.45,
+make("Frame", {
+	Name = "HeaderLine",
+	Size = UDim2.new(1, -28, 0, 1),
+	Position = UDim2.new(0, 14, 1, -1),
+	BackgroundColor3 = Palette.StrokeBright,
+	BackgroundTransparency = 0.55,
 	BorderSizePixel = 0,
 	ZIndex = 5,
-}, headerBar)
+}, header)
 
--- Custom Geometric Brand Icon ("Z" Emblem)
-local logoBadge = create("Frame", {
-	Name = "LogoBadge",
-	Size = UDim2.new(0, 32, 0, 32),
-	Position = UDim2.new(0, 14, 0.5, -16),
-	BackgroundColor3 = Theme.CrimsonDeep,
+-- Brand Icon
+local brandMark = make("Frame", {
+	Name = "BrandMark",
+	Size = UDim2.new(0, 34, 0, 34),
+	Position = UDim2.new(0, 16, 0.5, -17),
+	BackgroundColor3 = Palette.Crimson,
 	BackgroundTransparency = 0.1,
 	BorderSizePixel = 0,
 	ZIndex = 6,
-}, headerBar)
-addCorner(logoBadge, 8)
-addStroke(logoBadge, Theme.BorderActive, 1.2, 0.2)
-addGradient(logoBadge, Theme.CrimsonBright, Theme.CrimsonDeep, 135)
+}, header)
+round(brandMark, 10)
+border(brandMark, Palette.RoseGlow, 1.3, 0.15)
+gradient(brandMark, Palette.RoseGlow, Palette.Wine, 135)
 
-create("TextLabel", {
-	Name = "LogoGlyph",
+make("TextLabel", {
+	Name = "MarkText",
 	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
 	Text = "Z",
-	TextColor3 = Theme.TextPrimary,
-	TextSize = 18,
+	TextColor3 = Palette.TextMain,
+	TextSize = 19,
 	Font = Enum.Font.GothamBlack,
 	ZIndex = 7,
-}, logoBadge)
+}, brandMark)
 
--- Title & Subtitle
-create("TextLabel", {
-	Name = "TitleLabel",
-	Size = UDim2.new(0, 240, 0, 22),
-	Position = UDim2.new(0, 55, 0, 8),
+-- Title
+make("TextLabel", {
+	Name = "Title",
+	Size = UDim2.new(0, 260, 0, 22),
+	Position = UDim2.new(0, 60, 0, 9),
 	BackgroundTransparency = 1,
 	Text = "ZELIX SCRIPTS",
-	TextColor3 = Theme.TextPrimary,
-	TextSize = 16,
+	TextColor3 = Palette.TextMain,
+	TextSize = 17,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 6,
-}, headerBar)
+}, header)
 
-create("TextLabel", {
-	Name = "SubTitleLabel",
-	Size = UDim2.new(0, 240, 0, 16),
-	Position = UDim2.new(0, 56, 0, 28),
+make("TextLabel", {
+	Name = "Subtitle",
+	Size = UDim2.new(0, 260, 0, 16),
+	Position = UDim2.new(0, 61, 0, 30),
 	BackgroundTransparency = 1,
-	Text = "INTERFACE SHELL",
-	TextColor3 = Theme.TextSecondary,
+	Text = "VISUAL SHELL",
+	TextColor3 = Palette.TextDim,
 	TextSize = 10,
 	Font = Enum.Font.GothamMedium,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 6,
-}, headerBar)
+}, header)
 
--- Window Controls Container (Minimize & Close)
-local controlsHolder = create("Frame", {
-	Name = "ControlsHolder",
+-- Window Action Buttons (Visual Only)
+local winButtons = make("Frame", {
+	Name = "WindowButtons",
 	Size = UDim2.new(0, 74, 0, 32),
 	AnchorPoint = Vector2.new(1, 0.5),
-	Position = UDim2.new(1, -14, 0.5, 0),
+	Position = UDim2.new(1, -16, 0.5, 0),
 	BackgroundTransparency = 1,
 	ZIndex = 6,
-}, headerBar)
+}, header)
 
-local function makeControlButton(name, symbol, posX, hoverColor)
-	local btn = create("TextButton", {
-		Name = name,
-		Size = UDim2.new(0, 32, 0, 32),
-		Position = UDim2.new(0, posX, 0, 0),
-		BackgroundColor3 = Theme.PanelElevated,
-		BackgroundTransparency = 0.25,
-		BorderSizePixel = 0,
-		Text = symbol,
-		TextColor3 = Theme.TextPrimary,
-		TextSize = 16,
-		Font = Enum.Font.GothamBold,
-		AutoButtonColor = false,
-		ZIndex = 7,
-	}, controlsHolder)
-	addCorner(btn, 8)
-	local st = addStroke(btn, Theme.BorderSubtle, 1, 0.4)
+local minBtn = make("TextButton", {
+	Name = "Minimize",
+	Size = UDim2.new(0, 32, 0, 32),
+	Position = UDim2.new(0, 0, 0, 0),
+	BackgroundColor3 = Palette.Burgundy,
+	BackgroundTransparency = 0.25,
+	BorderSizePixel = 0,
+	Text = "—",
+	TextColor3 = Palette.TextMain,
+	TextSize = 15,
+	Font = Enum.Font.GothamBold,
+	AutoButtonColor = false,
+	ZIndex = 7,
+}, winButtons)
+round(minBtn, 9)
+border(minBtn, Palette.StrokeSoft, 1, 0.35)
 
-	btn.MouseEnter:Connect(function()
-		TweenService:Create(btn, TweenInfoFast, { BackgroundColor3 = hoverColor, BackgroundTransparency = 0.05 }):Play()
-		TweenService:Create(st, TweenInfoFast, { Color = Theme.BorderActive, Transparency = 0.1 }):Play()
-	end)
-	btn.MouseLeave:Connect(function()
-		TweenService:Create(btn, TweenInfoFast, { BackgroundColor3 = Theme.PanelElevated, BackgroundTransparency = 0.25 }):Play()
-		TweenService:Create(st, TweenInfoFast, { Color = Theme.BorderSubtle, Transparency = 0.4 }):Play()
-	end)
-	btn.MouseButton1Down:Connect(function()
-		TweenService:Create(btn, TweenInfoFast, { Size = UDim2.new(0, 29, 0, 29), Position = UDim2.new(0, posX + 1.5, 0, 1.5) }):Play()
-	end)
-	btn.MouseButton1Up:Connect(function()
-		TweenService:Create(btn, TweenInfoFast, { Size = UDim2.new(0, 32, 0, 32), Position = UDim2.new(0, posX, 0, 0) }):Play()
-	end)
+local closeBtn = make("TextButton", {
+	Name = "Close",
+	Size = UDim2.new(0, 32, 0, 32),
+	Position = UDim2.new(0, 40, 0, 0),
+	BackgroundColor3 = Palette.Wine,
+	BackgroundTransparency = 0.25,
+	BorderSizePixel = 0,
+	Text = "✕",
+	TextColor3 = Palette.RoseGlow,
+	TextSize = 14,
+	Font = Enum.Font.GothamBold,
+	AutoButtonColor = false,
+	ZIndex = 7,
+}, winButtons)
+round(closeBtn, 9)
+border(closeBtn, Palette.StrokeBright, 1, 0.35)
 
-	return btn
-end
-
-local minimizeBtn = makeControlButton("MinimizeBtn", "—", 0, Theme.BurgundyAccent)
-local closeBtn = makeControlButton("CloseBtn", "✕", 40, Theme.CrimsonBright)
-
--- Body Container (Sidebar + Content Area)
-local bodyContainer = create("Frame", {
-	Name = "BodyContainer",
-	Size = UDim2.new(1, 0, 1, -52),
-	Position = UDim2.new(0, 0, 0, 52),
+-- Body Layout
+local body = make("Frame", {
+	Name = "Body",
+	Size = UDim2.new(1, 0, 1, -56),
+	Position = UDim2.new(0, 0, 0, 56),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
-	ClipsDescendants = true,
 	ZIndex = 3,
-}, mainWindow)
+}, window)
 
--- Left Sidebar (ONLY ONE TAB: SCRIPTS)
-local sidebar = create("Frame", {
+-- Sidebar (Single Tab: SCRIPTS)
+local sidebar = make("Frame", {
 	Name = "Sidebar",
-	Size = UDim2.new(0, 172, 1, -16),
-	Position = UDim2.new(0, 10, 0, 8),
-	BackgroundColor3 = Theme.PanelGlass,
-	BackgroundTransparency = 0.4,
+	Size = UDim2.new(0, 180, 1, -20),
+	Position = UDim2.new(0, 12, 0, 10),
+	BackgroundColor3 = Palette.Burgundy,
+	BackgroundTransparency = 0.45,
 	BorderSizePixel = 0,
 	ZIndex = 4,
-}, bodyContainer)
-addCorner(sidebar, 12)
-addStroke(sidebar, Theme.BorderSubtle, 1, 0.4)
+}, body)
+round(sidebar, 14)
+border(sidebar, Palette.StrokeSoft, 1, 0.35)
+gradient(sidebar, Palette.Burgundy, Palette.Void, 180)
 
-create("TextLabel", {
-	Name = "SidebarHeader",
-	Size = UDim2.new(1, -20, 0, 24),
-	Position = UDim2.new(0, 12, 0, 10),
+make("TextLabel", {
+	Name = "NavCaption",
+	Size = UDim2.new(1, -24, 0, 20),
+	Position = UDim2.new(0, 14, 0, 12),
 	BackgroundTransparency = 1,
-	Text = "NAVIGATION",
-	TextColor3 = Theme.TextMuted,
+	Text = "MENU",
+	TextColor3 = Palette.TextSub,
 	TextSize = 10,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 5,
 }, sidebar)
 
--- Active Tab Button: SCRIPTS
-local scriptsTabBtn = create("TextButton", {
-	Name = "ScriptsTab",
-	Size = UDim2.new(1, -16, 0, 42),
-	Position = UDim2.new(0, 8, 0, 38),
-	BackgroundColor3 = Theme.CrimsonDeep,
-	BackgroundTransparency = 0.25,
+local activeTab = make("Frame", {
+	Name = "ScriptsTabActive",
+	Size = UDim2.new(1, -18, 0, 44),
+	Position = UDim2.new(0, 9, 0, 38),
+	BackgroundColor3 = Palette.Wine,
+	BackgroundTransparency = 0.15,
 	BorderSizePixel = 0,
-	Text = "",
-	AutoButtonColor = false,
 	ZIndex = 5,
 }, sidebar)
-addCorner(scriptsTabBtn, 10)
-local tabStroke = addStroke(scriptsTabBtn, Theme.BorderActive, 1.2, 0.15)
-addGradient(scriptsTabBtn, Theme.BurgundyAccent, Theme.PanelElevated, 0)
+round(activeTab, 11)
+border(activeTab, Palette.StrokeBright, 1.25, 0.15)
+gradient(activeTab, Palette.Crimson, Palette.Wine, 0)
 
--- Active Indicator Pill on Left Edge
-local activePill = create("Frame", {
-	Name = "ActivePill",
-	Size = UDim2.new(0, 4, 0, 22),
-	Position = UDim2.new(0, 6, 0.5, -11),
-	BackgroundColor3 = Theme.CrimsonBright,
+make("Frame", {
+	Name = "TabIndicator",
+	Size = UDim2.new(0, 4, 0, 24),
+	Position = UDim2.new(0, 7, 0.5, -12),
+	BackgroundColor3 = Palette.RoseGlow,
 	BorderSizePixel = 0,
 	ZIndex = 6,
-}, scriptsTabBtn)
-addCorner(activePill, 2)
+}, activeTab)
+round(activeTab:FindFirstChild("TabIndicator"), 2)
 
--- Geometric Tab Icon (Code Brackets < / >)
-local tabIconBox = create("Frame", {
-	Name = "TabIconBox",
-	Size = UDim2.new(0, 24, 0, 24),
-	Position = UDim2.new(0, 16, 0.5, -12),
-	BackgroundColor3 = Theme.PanelElevated,
-	BackgroundTransparency = 0.2,
+local tabIcon = make("Frame", {
+	Name = "TabIcon",
+	Size = UDim2.new(0, 26, 0, 26),
+	Position = UDim2.new(0, 18, 0.5, -13),
+	BackgroundColor3 = Palette.Obsidian,
+	BackgroundTransparency = 0.25,
 	BorderSizePixel = 0,
 	ZIndex = 6,
-}, scriptsTabBtn)
-addCorner(tabIconBox, 6)
+}, activeTab)
+round(tabIcon, 8)
+border(tabIcon, Palette.StrokeBright, 1, 0.3)
 
-create("TextLabel", {
+make("TextLabel", {
 	Name = "TabGlyph",
 	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
-	Text = "</>",
-	TextColor3 = Theme.CrimsonBright,
-	TextSize = 11,
+	Text = "◈",
+	TextColor3 = Palette.RoseGlow,
+	TextSize = 13,
 	Font = Enum.Font.GothamBold,
 	ZIndex = 7,
-}, tabIconBox)
+}, tabIcon)
 
-create("TextLabel", {
-	Name = "TabTitle",
-	Size = UDim2.new(1, -50, 1, 0),
-	Position = UDim2.new(0, 46, 0, 0),
+make("TextLabel", {
+	Name = "TabLabel",
+	Size = UDim2.new(1, -54, 1, 0),
+	Position = UDim2.new(0, 50, 0, 0),
 	BackgroundTransparency = 1,
 	Text = "SCRIPTS",
-	TextColor3 = Theme.TextPrimary,
+	TextColor3 = Palette.TextMain,
 	TextSize = 13,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 6,
-}, scriptsTabBtn)
+}, activeTab)
 
--- Subtle Tab Hover / Press Feedback
-scriptsTabBtn.MouseEnter:Connect(function()
-	TweenService:Create(scriptsTabBtn, TweenInfoFast, { BackgroundTransparency = 0.1 }):Play()
-	TweenService:Create(tabStroke, TweenInfoFast, { Transparency = 0 }):Play()
-end)
-scriptsTabBtn.MouseLeave:Connect(function()
-	TweenService:Create(scriptsTabBtn, TweenInfoFast, { BackgroundTransparency = 0.25 }):Play()
-	TweenService:Create(tabStroke, TweenInfoFast, { Transparency = 0.15 }):Play()
-end)
-
--- Footer Badge in Sidebar
-local statusFooter = create("Frame", {
-	Name = "StatusFooter",
-	Size = UDim2.new(1, -16, 0, 34),
-	AnchorPoint = Vector2.new(0, 1),
-	Position = UDim2.new(0, 8, 1, -8),
-	BackgroundColor3 = Theme.PanelElevated,
-	BackgroundTransparency = 0.5,
-	BorderSizePixel = 0,
-	ZIndex = 5,
-}, sidebar)
-addCorner(statusFooter, 8)
-addStroke(statusFooter, Theme.BorderSubtle, 1, 0.55)
-
-local statusDot = create("Frame", {
-	Name = "StatusDot",
-	Size = UDim2.new(0, 8, 0, 8),
-	Position = UDim2.new(0, 10, 0.5, -4),
-	BackgroundColor3 = Theme.CrimsonBright,
-	BorderSizePixel = 0,
-	ZIndex = 6,
-}, statusFooter)
-addCorner(statusDot, 4)
-
-create("TextLabel", {
-	Name = "StatusText",
-	Size = UDim2.new(1, -26, 1, 0),
-	Position = UDim2.new(0, 24, 0, 0),
-	BackgroundTransparency = 1,
-	Text = "UI READY",
-	TextColor3 = Theme.TextSecondary,
-	TextSize = 11,
-	Font = Enum.Font.GothamBold,
-	TextXAlignment = Enum.TextXAlignment.Left,
-	ZIndex = 6,
-}, statusFooter)
-
--- Main Content Area (SCRIPTS)
-local contentArea = create("Frame", {
-	Name = "ContentArea",
-	Size = UDim2.new(1, -198, 1, -16),
-	Position = UDim2.new(0, 190, 0, 8),
-	BackgroundColor3 = Theme.PanelGlass,
-	BackgroundTransparency = 0.45,
+-- Content Panel
+local content = make("Frame", {
+	Name = "ContentPanel",
+	Size = UDim2.new(1, -212, 1, -20),
+	Position = UDim2.new(0, 200, 0, 10),
+	BackgroundColor3 = Palette.Burgundy,
+	BackgroundTransparency = 0.48,
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 	ZIndex = 4,
-}, bodyContainer)
-addCorner(contentArea, 12)
-addStroke(contentArea, Theme.BorderSubtle, 1, 0.4)
+}, body)
+round(content, 14)
+border(content, Palette.StrokeSoft, 1, 0.35)
+gradient(content, Palette.Burgundy, Palette.Void, 160)
 
--- Section Header inside SCRIPTS
-local sectionHeader = create("Frame", {
-	Name = "SectionHeader",
-	Size = UDim2.new(1, -24, 0, 40),
-	Position = UDim2.new(0, 12, 0, 8),
+-- Section Top Bar
+local topBar = make("Frame", {
+	Name = "SectionTop",
+	Size = UDim2.new(1, -28, 0, 42),
+	Position = UDim2.new(0, 14, 0, 10),
 	BackgroundTransparency = 1,
 	ZIndex = 5,
-}, contentArea)
+}, content)
 
-create("TextLabel", {
-	Name = "SectionTitle",
-	Size = UDim2.new(0.6, 0, 0, 22),
+make("TextLabel", {
+	Name = "SectionHeading",
+	Size = UDim2.new(0.7, 0, 0, 22),
 	Position = UDim2.new(0, 0, 0, 2),
 	BackgroundTransparency = 1,
 	Text = "SCRIPTS",
-	TextColor3 = Theme.TextPrimary,
-	TextSize = 16,
+	TextColor3 = Palette.TextMain,
+	TextSize = 17,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 6,
-}, sectionHeader)
+}, topBar)
 
-create("TextLabel", {
-	Name = "SectionSub",
-	Size = UDim2.new(0.6, 0, 0, 16),
-	Position = UDim2.new(0, 0, 0, 22),
+make("TextLabel", {
+	Name = "SectionCaption",
+	Size = UDim2.new(0.7, 0, 0, 16),
+	Position = UDim2.new(0, 0, 0, 24),
 	BackgroundTransparency = 1,
-	Text = "Демонстрационные модули интерфейса",
-	TextColor3 = Theme.TextSecondary,
+	Text = "Демонстрационные карточки",
+	TextColor3 = Palette.TextDim,
 	TextSize = 11,
 	Font = Enum.Font.Gotham,
 	TextXAlignment = Enum.TextXAlignment.Left,
 	ZIndex = 6,
-}, sectionHeader)
+}, topBar)
 
-local countBadge = create("Frame", {
-	Name = "CountBadge",
-	Size = UDim2.new(0, 86, 0, 24),
+local pillBadge = make("Frame", {
+	Name = "PillBadge",
+	Size = UDim2.new(0, 74, 0, 24),
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, 0, 0.5, 0),
-	BackgroundColor3 = Theme.PanelElevated,
+	BackgroundColor3 = Palette.Wine,
 	BackgroundTransparency = 0.25,
 	BorderSizePixel = 0,
 	ZIndex = 6,
-}, sectionHeader)
-addCorner(countBadge, 12)
-addStroke(countBadge, Theme.BorderSubtle, 1, 0.35)
+}, topBar)
+round(pillBadge, 12)
+border(pillBadge, Palette.StrokeBright, 1, 0.3)
 
-create("TextLabel", {
-	Name = "CountText",
+make("TextLabel", {
+	Name = "PillText",
 	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
-	Text = "6 СЛОТОВ",
-	TextColor3 = Theme.CrimsonBright,
+	Text = "6 ITEMS",
+	TextColor3 = Palette.RoseGlow,
 	TextSize = 10,
 	Font = Enum.Font.GothamBold,
 	ZIndex = 7,
-}, countBadge)
+}, pillBadge)
 
--- Scrollable Cards Grid
-local cardsScroll = create("ScrollingFrame", {
-	Name = "CardsScroll",
-	Size = UDim2.new(1, -20, 1, -56),
-	Position = UDim2.new(0, 10, 0, 50),
+-- Cards Grid
+local scroll = make("ScrollingFrame", {
+	Name = "CardsGridContainer",
+	Size = UDim2.new(1, -22, 1, -60),
+	Position = UDim2.new(0, 11, 0, 54),
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 4,
-	ScrollBarImageColor3 = Theme.CrimsonBright,
-	ScrollBarImageTransparency = 0.25,
+	ScrollBarImageColor3 = Palette.Crimson,
+	ScrollBarImageTransparency = 0.3,
 	CanvasSize = UDim2.new(0, 0, 0, 0),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	ZIndex = 5,
-}, contentArea)
+}, content)
 
-local gridLayout = create("UIGridLayout", {
-	CellSize = UDim2.new(0.5, -6, 0, 88),
-	CellPadding = UDim2.new(0, 12, 0, 10),
+make("UIGridLayout", {
+	CellSize = UDim2.new(0.5, -7, 0, 92),
+	CellPadding = UDim2.new(0, 14, 0, 12),
 	SortOrder = Enum.SortOrder.LayoutOrder,
 	FillDirectionMaxCells = 2,
-}, cardsScroll)
+}, scroll)
 
-create("UIPadding", {
+make("UIPadding", {
 	PaddingTop = UDim.new(0, 4),
-	PaddingBottom = UDim.new(0, 8),
-	PaddingLeft = UDim.new(0, 2),
+	PaddingBottom = UDim.new(0, 10),
+	PaddingLeft = UDim.new(0, 3),
 	PaddingRight = UDim.new(0, 6),
-}, cardsScroll)
+}, scroll)
 
--- Demo Script Cards Data (Visual Shell Only)
-local demoScripts = {
-	{
-		title = "Авто-трекинг цели",
-		desc = "Демо-переключатель плавного наведения",
-		glyph = "◎",
-		defaultOn = false,
-	},
-	{
-		title = "Векторная математика",
-		desc = "Демо-блок расчёта траекторий и углов",
-		glyph = "◈",
-		defaultOn = true,
-	},
-	{
-		title = "Чтение памяти",
-		desc = "Визуальный индикатор состояния буфера",
-		glyph = "▣",
-		defaultOn = false,
-	},
-	{
-		title = "Скрипт автоматизации",
-		desc = "Демо-цикл повторяемых действий",
-		glyph = "⚡",
-		defaultOn = false,
-	},
-	{
-		title = "Интерфейсное взаимодействие",
-		desc = "Быстрый доступ к элементам меню",
-		glyph = "❖",
-		defaultOn = false,
-	},
-	{
-		title = "Профиль параметров",
-		desc = "Локальный пресет визуальных настроек",
-		glyph = "✦",
-		defaultOn = false,
-	},
+-- Demo Cards (Pure Visual Layout)
+local cardsData = {
+	{ title = "Авто-трекинг цели", desc = "Демо-модуль наведения", glyph = "◎", active = true },
+	{ title = "Векторная математика", desc = "Демо-блок расчётов", glyph = "◈", active = false },
+	{ title = "Чтение памяти", desc = "Демо-индикатор данных", glyph = "▣", active = false },
+	{ title = "Скрипт автоматизации", desc = "Демо-цикл действий", glyph = "⚡", active = true },
+	{ title = "Интерфейсный узел", desc = "Демо-элемент меню", glyph = "❖", active = false },
+	{ title = "Профиль темы", desc = "Демо-пресет стиля", glyph = "✦", active = false },
 }
 
--- Card Builder with Smooth Hover, Press & Toggle Animation
-local function createScriptCard(index, data)
-	local isOn = data.defaultOn or false
-
-	local card = create("Frame", {
-		Name = "ScriptCard_" .. tostring(index),
-		LayoutOrder = index,
-		BackgroundColor3 = Theme.CardBg,
-		BackgroundTransparency = 0.18,
+for idx, item in ipairs(cardsData) do
+	local card = make("Frame", {
+		Name = "Card_" .. tostring(idx),
+		LayoutOrder = idx,
+		BackgroundColor3 = Palette.Burgundy,
+		BackgroundTransparency = 0.22,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 6,
-	}, cardsScroll)
-	addCorner(card, 11)
-	local cardStroke = addStroke(card, Theme.BorderSubtle, 1, 0.4)
+	}, scroll)
+	round(card, 12)
+	border(card, item.active and Palette.StrokeBright or Palette.StrokeSoft, item.active and 1.2 or 1, item.active and 0.2 or 0.4)
+	gradient(card, item.active and Palette.Wine or Palette.Burgundy, Palette.Obsidian, 120)
 
-	-- Subtle Left Accent Strip
-	local accentBar = create("Frame", {
-		Name = "AccentBar",
-		Size = UDim2.new(0, 3, 0.65, 0),
-		Position = UDim2.new(0, 0, 0.175, 0),
-		BackgroundColor3 = isOn and Theme.CrimsonBright or Theme.BorderSubtle,
-		BackgroundTransparency = isOn and 0.1 or 0.55,
+	local accent = make("Frame", {
+		Name = "Accent",
+		Size = UDim2.new(0, 3, 0.62, 0),
+		Position = UDim2.new(0, 0, 0.19, 0),
+		BackgroundColor3 = item.active and Palette.RoseGlow or Palette.StrokeSoft,
+		BackgroundTransparency = item.active and 0.1 or 0.5,
 		BorderSizePixel = 0,
 		ZIndex = 7,
 	}, card)
-	addCorner(accentBar, 2)
+	round(accent, 2)
 
-	-- Icon Badge
-	local iconFrame = create("Frame", {
-		Name = "IconFrame",
-		Size = UDim2.new(0, 36, 0, 36),
-		Position = UDim2.new(0, 12, 0.5, -18),
-		BackgroundColor3 = Theme.PanelElevated,
+	local iconBox = make("Frame", {
+		Name = "IconBox",
+		Size = UDim2.new(0, 38, 0, 38),
+		Position = UDim2.new(0, 14, 0.5, -19),
+		BackgroundColor3 = Palette.Obsidian,
 		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
 		ZIndex = 7,
 	}, card)
-	addCorner(iconFrame, 9)
-	addStroke(iconFrame, Theme.BorderSubtle, 1, 0.45)
+	round(iconBox, 10)
+	border(iconBox, item.active and Palette.StrokeBright or Palette.StrokeSoft, 1, 0.35)
 
-	local glyphLabel = create("TextLabel", {
+	make("TextLabel", {
 		Name = "Glyph",
 		Size = UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = 1,
-		Text = data.glyph,
-		TextColor3 = isOn and Theme.CrimsonBright or Theme.TextSecondary,
+		Text = item.glyph,
+		TextColor3 = item.active and Palette.RoseGlow or Palette.TextDim,
 		TextSize = 16,
 		Font = Enum.Font.GothamBold,
 		ZIndex = 8,
-	}, iconFrame)
+	}, iconBox)
 
-	-- Title & Description
-	create("TextLabel", {
+	make("TextLabel", {
 		Name = "CardTitle",
-		Size = UDim2.new(1, -112, 0, 20),
-		Position = UDim2.new(0, 56, 0, 15),
+		Size = UDim2.new(1, -118, 0, 20),
+		Position = UDim2.new(0, 60, 0, 18),
 		BackgroundTransparency = 1,
-		Text = data.title,
-		TextColor3 = Theme.TextPrimary,
+		Text = item.title,
+		TextColor3 = Palette.TextMain,
 		TextSize = 13,
 		Font = Enum.Font.GothamBold,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -617,221 +509,42 @@ local function createScriptCard(index, data)
 		ZIndex = 7,
 	}, card)
 
-	create("TextLabel", {
+	make("TextLabel", {
 		Name = "CardDesc",
-		Size = UDim2.new(1, -112, 0, 34),
-		Position = UDim2.new(0, 56, 0, 36),
+		Size = UDim2.new(1, -118, 0, 20),
+		Position = UDim2.new(0, 60, 0, 39),
 		BackgroundTransparency = 1,
-		Text = data.desc,
-		TextColor3 = Theme.TextSecondary,
+		Text = item.desc,
+		TextColor3 = Palette.TextDim,
 		TextSize = 11,
 		Font = Enum.Font.Gotham,
-		TextWrapped = true,
 		TextXAlignment = Enum.TextXAlignment.Left,
-		TextYAlignment = Enum.TextYAlignment.Top,
+		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 7,
 	}, card)
 
-	-- Visual ON/OFF Switch
-	local switchTrack = create("TextButton", {
-		Name = "SwitchTrack",
+	-- Static Visual ON/OFF Switch
+	local track = make("Frame", {
+		Name = "Switch",
 		Size = UDim2.new(0, 44, 0, 24),
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -12, 0.5, 0),
-		BackgroundColor3 = isOn and Theme.ToggleOnBg or Theme.ToggleOffBg,
-		BackgroundTransparency = 0.08,
+		Position = UDim2.new(1, -14, 0.5, 0),
+		BackgroundColor3 = item.active and Palette.Crimson or Palette.SwitchTrack,
+		BackgroundTransparency = 0.1,
 		BorderSizePixel = 0,
-		Text = "",
-		AutoButtonColor = false,
-		ZIndex = 8,
-	}, card)
-	addCorner(switchTrack, 12)
-	local switchStroke = addStroke(switchTrack, isOn and Theme.BorderActive or Theme.BorderSubtle, 1, 0.25)
-
-	local switchKnob = create("Frame", {
-		Name = "SwitchKnob",
-		Size = UDim2.new(0, 18, 0, 18),
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = isOn and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
-		BackgroundColor3 = Theme.KnobColor,
-		BorderSizePixel = 0,
-		ZIndex = 9,
-	}, switchTrack)
-	addCorner(switchKnob, 9)
-
-	local function refreshSwitchVisual(animated)
-		local info = animated and TweenInfoSpring or TweenInfo.new(0)
-		TweenService:Create(switchTrack, info, {
-			BackgroundColor3 = isOn and Theme.ToggleOnBg or Theme.ToggleOffBg,
-		}):Play()
-		TweenService:Create(switchKnob, info, {
-			Position = isOn and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
-		}):Play()
-		TweenService:Create(switchStroke, info, {
-			Color = isOn and Theme.BorderActive or Theme.BorderSubtle,
-		}):Play()
-		TweenService:Create(accentBar, info, {
-			BackgroundColor3 = isOn and Theme.CrimsonBright or Theme.BorderSubtle,
-			BackgroundTransparency = isOn and 0.1 or 0.55,
-		}):Play()
-		TweenService:Create(glyphLabel, info, {
-			TextColor3 = isOn and Theme.CrimsonBright or Theme.TextSecondary,
-		}):Play()
-	end
-
-	refreshSwitchVisual(false)
-
-	switchTrack.MouseButton1Down:Connect(function()
-		TweenService:Create(switchKnob, TweenInfoFast, { Size = UDim2.new(0, 21, 0, 18) }):Play()
-	end)
-
-	switchTrack.MouseButton1Up:Connect(function()
-		isOn = not isOn
-		TweenService:Create(switchKnob, TweenInfoFast, { Size = UDim2.new(0, 18, 0, 18) }):Play()
-		refreshSwitchVisual(true)
-	end)
-
-	-- Card Hover & Click Press Feedback
-	local hitOverlay = create("TextButton", {
-		Name = "HitArea",
-		Size = UDim2.new(1, -64, 1, 0),
-		Position = UDim2.new(0, 0, 0, 0),
-		BackgroundTransparency = 1,
-		Text = "",
-		AutoButtonColor = false,
 		ZIndex = 7,
 	}, card)
+	round(track, 12)
+	border(track, item.active and Palette.RoseGlow or Palette.StrokeSoft, 1, 0.25)
 
-	card.MouseEnter:Connect(function()
-		TweenService:Create(card, TweenInfoFast, {
-			BackgroundColor3 = Theme.CardHover,
-			BackgroundTransparency = 0.08,
-		}):Play()
-		TweenService:Create(cardStroke, TweenInfoFast, {
-			Color = Theme.BorderActive,
-			Transparency = 0.15,
-		}):Play()
-	end)
-
-	card.MouseLeave:Connect(function()
-		TweenService:Create(card, TweenInfoFast, {
-			BackgroundColor3 = Theme.CardBg,
-			BackgroundTransparency = 0.18,
-		}):Play()
-		TweenService:Create(cardStroke, TweenInfoFast, {
-			Color = Theme.BorderSubtle,
-			Transparency = 0.4,
-		}):Play()
-	end)
-
-	hitOverlay.MouseButton1Down:Connect(function()
-		TweenService:Create(card, TweenInfoFast, { BackgroundColor3 = Theme.CrimsonDeep, BackgroundTransparency = 0.12 }):Play()
-	end)
-	hitOverlay.MouseButton1Up:Connect(function()
-		isOn = not isOn
-		TweenService:Create(card, TweenInfoFast, { BackgroundColor3 = Theme.CardHover, BackgroundTransparency = 0.08 }):Play()
-		refreshSwitchVisual(true)
-	end)
-
-	return card
+	local knob = make("Frame", {
+		Name = "Knob",
+		Size = UDim2.new(0, 18, 0, 18),
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = item.active and UDim2.new(1, -21, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+		BackgroundColor3 = Palette.SwitchKnob,
+		BorderSizePixel = 0,
+		ZIndex = 8,
+	}, track)
+	round(knob, 9)
 end
-
-local createdCards = {}
-for i, item in ipairs(demoScripts) do
-	table.insert(createdCards, createScriptCard(i, item))
-end
-
--- Smooth Staggered Card Entrance
-local function animateCardsIn()
-	for idx, card in ipairs(createdCards) do
-		card.BackgroundTransparency = 0.85
-		task.delay(0.04 * idx, function()
-			if card and card.Parent then
-				TweenService:Create(card, TweenInfoSmooth, { BackgroundTransparency = 0.18 }):Play()
-			end
-		end)
-	end
-end
-
--- Dragging Support (Mouse & Touch) via HeaderBar
-local dragging = false
-local dragInput = nil
-local dragStart = nil
-local startPos = nil
-
-local function updateDrag(input)
-	local delta = input.Position - dragStart
-	local currentScale = uiScale.Scale > 0 and uiScale.Scale or 1
-	mainWindow.Position = UDim2.new(
-		startPos.X.Scale,
-		startPos.X.Offset + (delta.X / currentScale),
-		startPos.Y.Scale,
-		startPos.Y.Offset + (delta.Y / currentScale)
-	)
-end
-
-headerBar.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-		dragging = true
-		dragStart = input.Position
-		startPos = mainWindow.Position
-
-		input.Changed:Connect(function()
-			if input.UserInputState == Enum.UserInputState.End then
-				dragging = false
-			end
-		end)
-	end
-end)
-
-headerBar.InputChanged:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-		dragInput = input
-	end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-	if dragging and input == dragInput then
-		updateDrag(input)
-	end
-end)
-
--- Minimize & Restore Logic
-local isMinimized = false
-local fullSize = UDim2.new(0, 680, 0, 430)
-local minimizedSize = UDim2.new(0, 680, 0, 52)
-
-minimizeBtn.MouseButton1Click:Connect(function()
-	isMinimized = not isMinimized
-	if isMinimized then
-		minimizeBtn.Text = "+"
-		TweenService:Create(mainWindow, TweenInfoSmooth, { Size = minimizedSize }):Play()
-	else
-		minimizeBtn.Text = "—"
-		TweenService:Create(mainWindow, TweenInfoSmooth, { Size = fullSize }):Play()
-		animateCardsIn()
-	end
-end)
-
--- Smooth Close Logic
-closeBtn.MouseButton1Click:Connect(function()
-	local currentScale = uiScale.Scale
-	local closeTween = TweenService:Create(uiScale, TweenInfoFast, { Scale = currentScale * 0.85 })
-	local fadeTween = TweenService:Create(mainWindow, TweenInfoFast, { BackgroundTransparency = 1 })
-	closeTween:Play()
-	fadeTween:Play()
-	fadeTween.Completed:Connect(function()
-		if screenGui and screenGui.Parent then
-			screenGui:Destroy()
-		end
-	end)
-end)
-
--- Opening Animation
-mainWindow.Size = UDim2.new(0, 620, 0, 380)
-mainWindow.BackgroundTransparency = 1
-TweenService:Create(mainWindow, TweenInfoSpring, {
-	Size = fullSize,
-	BackgroundTransparency = 0.08,
-}):Play()
-animateCardsIn()
