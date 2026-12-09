@@ -1,4 +1,4 @@
--- ZELIX SCRIPTS | Improved Visual Interface (Luau)
+-- ZELIX SCRIPTS | Dusty Rose & Plum Visual Shell (Luau)
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
@@ -7,24 +7,25 @@ local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local existingGui = playerGui:FindFirstChild("ZelixScriptsUI")
+local existingGui = playerGui:FindFirstChild("ZelixScriptsRosy")
 if existingGui then
 	existingGui:Destroy()
 end
 
-local Theme = {
-	BgPrimary = Color3.fromRGB(15, 5, 9),
-	BgSecondary = Color3.fromRGB(24, 8, 14),
-	Surface = Color3.fromRGB(36, 11, 20),
-	SurfaceActive = Color3.fromRGB(58, 14, 29),
-	Accent = Color3.fromRGB(224, 28, 62),
-	AccentSoft = Color3.fromRGB(138, 18, 42),
-	Glow = Color3.fromRGB(255, 76, 108),
-	Border = Color3.fromRGB(115, 22, 42),
-	BorderHi = Color3.fromRGB(238, 46, 78),
-	Text = Color3.fromRGB(252, 247, 249),
-	TextMuted = Color3.fromRGB(184, 148, 158),
-	TextDim = Color3.fromRGB(128, 94, 104),
+-- Colors inspired by the dusty plum/rose interface reference
+local Palette = {
+	Backdrop = Color3.fromRGB(22, 14, 18),
+	WindowBg = Color3.fromRGB(34, 21, 27),
+	PanelBg = Color3.fromRGB(46, 28, 36),
+	CardBg = Color3.fromRGB(78, 46, 58),
+	CardHighlight = Color3.fromRGB(98, 56, 70),
+	RoseAccent = Color3.fromRGB(238, 128, 152),
+	RoseSoft = Color3.fromRGB(196, 96, 118),
+	PlumBorder = Color3.fromRGB(118, 68, 84),
+	PlumBorderBright = Color3.fromRGB(226, 118, 142),
+	TextBright = Color3.fromRGB(248, 238, 241),
+	TextMuted = Color3.fromRGB(205, 174, 182),
+	TextFaint = Color3.fromRGB(156, 124, 134),
 }
 
 local function make(className, props, parent)
@@ -44,9 +45,9 @@ end
 
 local function stroke(parent, color, thickness, transparency)
 	return make("UIStroke", {
-		Color = color or Theme.Border,
+		Color = color or Palette.PlumBorder,
 		Thickness = thickness or 1,
-		Transparency = transparency or 0.3,
+		Transparency = transparency or 0.25,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
 	}, parent)
 end
@@ -64,7 +65,7 @@ end
 
 -- ScreenGui
 local screenGui = make("ScreenGui", {
-	Name = "ZelixScriptsUI",
+	Name = "ZelixScriptsRosy",
 	ResetOnSpawn = false,
 	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	IgnoreGuiInset = true,
@@ -76,15 +77,15 @@ local window = make("Frame", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.new(0.5, 0, 0.5, 0),
 	Size = UDim2.new(0, 710, 0, 445),
-	BackgroundColor3 = Theme.BgSecondary,
-	BackgroundTransparency = 0.05,
+	BackgroundColor3 = Palette.WindowBg,
+	BackgroundTransparency = 0.08,
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 }, screenGui)
 
-corner(window, 18)
-stroke(window, Theme.BorderHi, 1.35, 0.25)
-gradient(window, Theme.Surface, Theme.BgPrimary, 135)
+corner(window, 16)
+stroke(window, Palette.PlumBorder, 1.3, 0.2)
+gradient(window, Palette.PanelBg, Palette.Backdrop, 135)
 
 -- Responsive Scale for Mobile & PC
 local uiScale = make("UIScale", { Scale = 0.85 }, window)
@@ -100,55 +101,24 @@ if workspace.CurrentCamera then
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
 end
 
--- Top Crimson Accent Strip
-make("Frame", {
-	Name = "TopAccentLine",
-	Size = UDim2.new(1, 0, 0, 3),
-	Position = UDim2.new(0, 0, 0, 0),
-	BackgroundColor3 = Theme.Glow,
-	BorderSizePixel = 0,
-	ZIndex = 10,
-}, window)
-
--- Ambient Top Glow
-local topGlow = make("Frame", {
-	Name = "TopGlow",
-	Size = UDim2.new(1, 0, 0, 110),
-	Position = UDim2.new(0, 0, 0, 0),
-	BackgroundColor3 = Theme.Accent,
-	BackgroundTransparency = 0.78,
-	BorderSizePixel = 0,
-	ZIndex = 1,
-}, window)
-gradient(
-	topGlow,
-	Theme.Glow,
-	Theme.Surface,
-	90,
-	NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.55),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-)
-
 -- Header Bar
 local header = make("Frame", {
 	Name = "Header",
 	Size = UDim2.new(1, 0, 0, 56),
 	Position = UDim2.new(0, 0, 0, 0),
-	BackgroundColor3 = Theme.Surface,
-	BackgroundTransparency = 0.35,
+	BackgroundColor3 = Palette.PanelBg,
+	BackgroundTransparency = 0.25,
 	BorderSizePixel = 0,
 	ZIndex = 5,
 }, window)
-corner(header, 18)
-gradient(header, Theme.SurfaceActive, Theme.BgSecondary, 0)
+corner(header, 16)
+gradient(header, Palette.CardBg, Palette.WindowBg, 0)
 
 make("Frame", {
 	Name = "HeaderDivider",
 	Size = UDim2.new(1, -28, 0, 1),
 	Position = UDim2.new(0, 14, 1, -1),
-	BackgroundColor3 = Theme.Border,
+	BackgroundColor3 = Palette.PlumBorder,
 	BackgroundTransparency = 0.45,
 	BorderSizePixel = 0,
 	ZIndex = 6,
@@ -159,20 +129,20 @@ local brandBox = make("Frame", {
 	Name = "BrandBox",
 	Size = UDim2.new(0, 34, 0, 34),
 	Position = UDim2.new(0, 16, 0.5, -17),
-	BackgroundColor3 = Theme.Accent,
+	BackgroundColor3 = Palette.CardBg,
 	BorderSizePixel = 0,
 	ZIndex = 7,
 }, header)
 corner(brandBox, 10)
-stroke(brandBox, Theme.Glow, 1.25, 0.2)
-gradient(brandBox, Theme.Glow, Theme.AccentSoft, 135)
+stroke(brandBox, Palette.PlumBorderBright, 1.2, 0.2)
+gradient(brandBox, Palette.CardHighlight, Palette.PanelBg, 135)
 
 make("TextLabel", {
 	Name = "BrandGlyph",
 	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
 	Text = "Z",
-	TextColor3 = Theme.Text,
+	TextColor3 = Palette.RoseAccent,
 	TextSize = 19,
 	Font = Enum.Font.GothamBlack,
 	ZIndex = 8,
@@ -185,7 +155,7 @@ make("TextLabel", {
 	Position = UDim2.new(0, 60, 0, 9),
 	BackgroundTransparency = 1,
 	Text = "ZELIX SCRIPTS",
-	TextColor3 = Theme.Text,
+	TextColor3 = Palette.TextBright,
 	TextSize = 17,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -198,7 +168,7 @@ make("TextLabel", {
 	Position = UDim2.new(0, 61, 0, 30),
 	BackgroundTransparency = 1,
 	Text = "GAME SCRIPTS HUB",
-	TextColor3 = Theme.TextMuted,
+	TextColor3 = Palette.TextMuted,
 	TextSize = 10,
 	Font = Enum.Font.GothamMedium,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -219,57 +189,57 @@ local minimizeBtn = make("TextButton", {
 	Name = "MinimizeBtn",
 	Size = UDim2.new(0, 32, 0, 32),
 	Position = UDim2.new(0, 0, 0, 0),
-	BackgroundColor3 = Theme.Surface,
+	BackgroundColor3 = Palette.CardBg,
 	BackgroundTransparency = 0.2,
 	BorderSizePixel = 0,
 	Text = "-",
-	TextColor3 = Theme.Text,
+	TextColor3 = Palette.TextBright,
 	TextSize = 18,
 	Font = Enum.Font.GothamBold,
 	AutoButtonColor = false,
 	ZIndex = 8,
 }, controls)
 corner(minimizeBtn, 9)
-local minStroke = stroke(minimizeBtn, Theme.Border, 1, 0.35)
+local minStroke = stroke(minimizeBtn, Palette.PlumBorder, 1, 0.3)
 
 local closeBtn = make("TextButton", {
 	Name = "CloseBtn",
 	Size = UDim2.new(0, 32, 0, 32),
 	Position = UDim2.new(0, 40, 0, 0),
-	BackgroundColor3 = Theme.SurfaceActive,
+	BackgroundColor3 = Palette.CardBg,
 	BackgroundTransparency = 0.2,
 	BorderSizePixel = 0,
 	Text = "×",
-	TextColor3 = Theme.Glow,
+	TextColor3 = Palette.RoseAccent,
 	TextSize = 18,
 	Font = Enum.Font.GothamBold,
 	AutoButtonColor = false,
 	ZIndex = 8,
 }, controls)
 corner(closeBtn, 9)
-local closeStroke = stroke(closeBtn, Theme.BorderHi, 1, 0.3)
+local closeStroke = stroke(closeBtn, Palette.PlumBorderBright, 1, 0.25)
 
 local fastTween = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local smoothTween = TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 
 minimizeBtn.MouseEnter:Connect(function()
-	TweenService:Create(minimizeBtn, fastTween, { BackgroundColor3 = Theme.SurfaceActive }):Play()
-	TweenService:Create(minStroke, fastTween, { Color = Theme.BorderHi, Transparency = 0.1 }):Play()
+	TweenService:Create(minimizeBtn, fastTween, { BackgroundColor3 = Palette.CardHighlight }):Play()
+	TweenService:Create(minStroke, fastTween, { Color = Palette.PlumBorderBright, Transparency = 0.1 }):Play()
 end)
 minimizeBtn.MouseLeave:Connect(function()
-	TweenService:Create(minimizeBtn, fastTween, { BackgroundColor3 = Theme.Surface }):Play()
-	TweenService:Create(minStroke, fastTween, { Color = Theme.Border, Transparency = 0.35 }):Play()
+	TweenService:Create(minimizeBtn, fastTween, { BackgroundColor3 = Palette.CardBg }):Play()
+	TweenService:Create(minStroke, fastTween, { Color = Palette.PlumBorder, Transparency = 0.3 }):Play()
 end)
 
 closeBtn.MouseEnter:Connect(function()
-	TweenService:Create(closeBtn, fastTween, { BackgroundColor3 = Theme.Accent }):Play()
-	TweenService:Create(closeBtn, fastTween, { TextColor3 = Theme.Text }):Play()
+	TweenService:Create(closeBtn, fastTween, { BackgroundColor3 = Palette.RoseSoft }):Play()
+	TweenService:Create(closeBtn, fastTween, { TextColor3 = Palette.TextBright }):Play()
 	TweenService:Create(closeStroke, fastTween, { Transparency = 0.05 }):Play()
 end)
 closeBtn.MouseLeave:Connect(function()
-	TweenService:Create(closeBtn, fastTween, { BackgroundColor3 = Theme.SurfaceActive }):Play()
-	TweenService:Create(closeBtn, fastTween, { TextColor3 = Theme.Glow }):Play()
-	TweenService:Create(closeStroke, fastTween, { Transparency = 0.3 }):Play()
+	TweenService:Create(closeBtn, fastTween, { BackgroundColor3 = Palette.CardBg }):Play()
+	TweenService:Create(closeBtn, fastTween, { TextColor3 = Palette.RoseAccent }):Play()
+	TweenService:Create(closeStroke, fastTween, { Transparency = 0.25 }):Play()
 end)
 
 -- Body Area
@@ -288,14 +258,14 @@ local sidebar = make("Frame", {
 	Name = "Sidebar",
 	Size = UDim2.new(0, 184, 1, -20),
 	Position = UDim2.new(0, 12, 0, 10),
-	BackgroundColor3 = Theme.Surface,
-	BackgroundTransparency = 0.42,
+	BackgroundColor3 = Palette.PanelBg,
+	BackgroundTransparency = 0.38,
 	BorderSizePixel = 0,
 	ZIndex = 4,
 }, body)
 corner(sidebar, 14)
-stroke(sidebar, Theme.Border, 1, 0.35)
-gradient(sidebar, Theme.Surface, Theme.BgPrimary, 180)
+stroke(sidebar, Palette.PlumBorder, 1, 0.35)
+gradient(sidebar, Palette.PanelBg, Palette.Backdrop, 180)
 
 make("TextLabel", {
 	Name = "NavLabel",
@@ -303,7 +273,7 @@ make("TextLabel", {
 	Position = UDim2.new(0, 14, 0, 12),
 	BackgroundTransparency = 1,
 	Text = "РАЗДЕЛ",
-	TextColor3 = Theme.TextDim,
+	TextColor3 = Palette.TextFaint,
 	TextSize = 10,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -314,20 +284,20 @@ local activeTab = make("Frame", {
 	Name = "ScriptsTab",
 	Size = UDim2.new(1, -18, 0, 44),
 	Position = UDim2.new(0, 9, 0, 38),
-	BackgroundColor3 = Theme.SurfaceActive,
-	BackgroundTransparency = 0.12,
+	BackgroundColor3 = Palette.CardBg,
+	BackgroundTransparency = 0.18,
 	BorderSizePixel = 0,
 	ZIndex = 5,
 }, sidebar)
 corner(activeTab, 11)
-stroke(activeTab, Theme.BorderHi, 1.2, 0.15)
-gradient(activeTab, Theme.AccentSoft, Theme.Surface, 0)
+stroke(activeTab, Palette.PlumBorderBright, 1.2, 0.2)
+gradient(activeTab, Palette.CardHighlight, Palette.PanelBg, 0)
 
 local pill = make("Frame", {
 	Name = "ActivePill",
 	Size = UDim2.new(0, 4, 0, 24),
 	Position = UDim2.new(0, 7, 0.5, -12),
-	BackgroundColor3 = Theme.Glow,
+	BackgroundColor3 = Palette.RoseAccent,
 	BorderSizePixel = 0,
 	ZIndex = 6,
 }, activeTab)
@@ -337,20 +307,20 @@ local tabIcon = make("Frame", {
 	Name = "TabIcon",
 	Size = UDim2.new(0, 26, 0, 26),
 	Position = UDim2.new(0, 18, 0.5, -13),
-	BackgroundColor3 = Theme.BgPrimary,
+	BackgroundColor3 = Palette.WindowBg,
 	BackgroundTransparency = 0.2,
 	BorderSizePixel = 0,
 	ZIndex = 6,
 }, activeTab)
 corner(tabIcon, 8)
-stroke(tabIcon, Theme.BorderHi, 1, 0.25)
+stroke(tabIcon, Palette.PlumBorderBright, 1, 0.25)
 
 make("TextLabel", {
 	Name = "TabSymbol",
 	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
 	Text = "</>",
-	TextColor3 = Theme.Glow,
+	TextColor3 = Palette.RoseAccent,
 	TextSize = 11,
 	Font = Enum.Font.GothamBold,
 	ZIndex = 7,
@@ -362,7 +332,7 @@ make("TextLabel", {
 	Position = UDim2.new(0, 50, 0, 0),
 	BackgroundTransparency = 1,
 	Text = "SCRIPTS",
-	TextColor3 = Theme.Text,
+	TextColor3 = Palette.TextBright,
 	TextSize = 13,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -374,15 +344,15 @@ local contentPanel = make("Frame", {
 	Name = "ContentPanel",
 	Size = UDim2.new(1, -216, 1, -20),
 	Position = UDim2.new(0, 204, 0, 10),
-	BackgroundColor3 = Theme.Surface,
-	BackgroundTransparency = 0.45,
+	BackgroundColor3 = Palette.PanelBg,
+	BackgroundTransparency = 0.42,
 	BorderSizePixel = 0,
 	ClipsDescendants = true,
 	ZIndex = 4,
 }, body)
 corner(contentPanel, 14)
-stroke(contentPanel, Theme.Border, 1, 0.35)
-gradient(contentPanel, Theme.Surface, Theme.BgPrimary, 160)
+stroke(contentPanel, Palette.PlumBorder, 1, 0.35)
+gradient(contentPanel, Palette.PanelBg, Palette.Backdrop, 160)
 
 -- Section Header
 local secHeader = make("Frame", {
@@ -399,7 +369,7 @@ make("TextLabel", {
 	Position = UDim2.new(0, 0, 0, 2),
 	BackgroundTransparency = 1,
 	Text = "SCRIPTS",
-	TextColor3 = Theme.Text,
+	TextColor3 = Palette.TextBright,
 	TextSize = 17,
 	Font = Enum.Font.GothamBold,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -412,7 +382,7 @@ make("TextLabel", {
 	Position = UDim2.new(0, 0, 0, 24),
 	BackgroundTransparency = 1,
 	Text = "Список поддерживаемых игр",
-	TextColor3 = Theme.TextMuted,
+	TextColor3 = Palette.TextMuted,
 	TextSize = 11,
 	Font = Enum.Font.Gotham,
 	TextXAlignment = Enum.TextXAlignment.Left,
@@ -424,20 +394,20 @@ local counterPill = make("Frame", {
 	Size = UDim2.new(0, 76, 0, 24),
 	AnchorPoint = Vector2.new(1, 0.5),
 	Position = UDim2.new(1, 0, 0.5, 0),
-	BackgroundColor3 = Theme.SurfaceActive,
+	BackgroundColor3 = Palette.CardBg,
 	BackgroundTransparency = 0.2,
 	BorderSizePixel = 0,
 	ZIndex = 6,
 }, secHeader)
 corner(counterPill, 12)
-stroke(counterPill, Theme.BorderHi, 1, 0.25)
+stroke(counterPill, Palette.PlumBorderBright, 1, 0.25)
 
 make("TextLabel", {
 	Name = "CounterText",
 	Size = UDim2.new(1, 0, 1, 0),
 	BackgroundTransparency = 1,
 	Text = "4 ИГРЫ",
-	TextColor3 = Theme.Glow,
+	TextColor3 = Palette.RoseAccent,
 	TextSize = 10,
 	Font = Enum.Font.GothamBold,
 	ZIndex = 7,
@@ -451,7 +421,7 @@ local gridScroll = make("ScrollingFrame", {
 	BackgroundTransparency = 1,
 	BorderSizePixel = 0,
 	ScrollBarThickness = 4,
-	ScrollBarImageColor3 = Theme.Accent,
+	ScrollBarImageColor3 = Palette.RoseSoft,
 	ScrollBarImageTransparency = 0.25,
 	CanvasSize = UDim2.new(0, 0, 0, 0),
 	AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -472,13 +442,13 @@ make("UIPadding", {
 	PaddingRight = UDim.new(0, 6),
 }, gridScroll)
 
--- Exact 4 Games Requested (No switches)
+-- Exact 4 Games Requested (No switches, clean glyphs)
 local games = {
 	{
 		num = "01",
-		title = "99 Nights in the Forest",
+		title = "99" .. " " .. "Nights in the Forest",
 		sub = "Скрипт в разработке",
-		glyph = "🌲",
+		glyph = "01",
 		tag = "SLOT 1",
 		highlight = true,
 	},
@@ -486,7 +456,7 @@ local games = {
 		num = "02",
 		title = "violence district",
 		sub = "Скрипт в разработке",
-		glyph = "⚔",
+		glyph = "02",
 		tag = "SLOT 2",
 		highlight = false,
 	},
@@ -494,7 +464,7 @@ local games = {
 		num = "03",
 		title = "murder mystery 2",
 		sub = "Скрипт в разработке",
-		glyph = "◈",
+		glyph = "03",
 		tag = "SLOT 3",
 		highlight = false,
 	},
@@ -502,7 +472,7 @@ local games = {
 		num = "04",
 		title = "Build A Boat For Treasure",
 		sub = "Скрипт в разработке",
-		glyph = "⚓",
+		glyph = "04",
 		tag = "SLOT 4",
 		highlight = true,
 	},
@@ -512,8 +482,8 @@ for i, gameItem in ipairs(games) do
 	local card = make("Frame", {
 		Name = "GameCard_" .. gameItem.num,
 		LayoutOrder = i,
-		BackgroundColor3 = Theme.Surface,
-		BackgroundTransparency = 0.18,
+		BackgroundColor3 = Palette.CardBg,
+		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		ZIndex = 6,
@@ -521,44 +491,44 @@ for i, gameItem in ipairs(games) do
 	corner(card, 13)
 	stroke(
 		card,
-		gameItem.highlight and Theme.BorderHi or Theme.Border,
+		gameItem.highlight and Palette.PlumBorderBright or Palette.PlumBorder,
 		gameItem.highlight and 1.25 or 1,
-		gameItem.highlight and 0.2 or 0.38
+		gameItem.highlight and 0.2 to 0.35
 	)
-	gradient(card, gameItem.highlight and Theme.SurfaceActive or Theme.Surface, Theme.BgPrimary, 130)
+	gradient(card, gameItem.highlight and Palette.CardHighlight or Palette.CardBg, Palette.PanelBg, 130)
 
 	-- Left Accent Bar
 	local leftBar = make("Frame", {
 		Name = "AccentBar",
 		Size = UDim2.new(0, 4, 0.64, 0),
 		Position = UDim2.new(0, 0, 0.18, 0),
-		BackgroundColor3 = gameItem.highlight and Theme.Glow or Theme.Border,
-		BackgroundTransparency = gameItem.highlight and 0.1 or 0.45,
+		BackgroundColor3 = gameItem.highlight and Palette.RoseAccent or Palette.PlumBorder,
+		BackgroundTransparency = gameItem.highlight and 0.1 or 0.4,
 		BorderSizePixel = 0,
 		ZIndex = 7,
 	}, card)
 	corner(leftBar, 2)
 
-	-- Icon Badge
+	-- Number/Icon Badge
 	local iconFrame = make("Frame", {
 		Name = "IconFrame",
 		Size = UDim2.new(0, 42, 0, 42),
 		Position = UDim2.new(0, 15, 0.5, -21),
-		BackgroundColor3 = Theme.BgPrimary,
-		BackgroundTransparency = 0.2,
+		BackgroundColor3 = Palette.WindowBg,
+		BackgroundTransparency = 0.22,
 		BorderSizePixel = 0,
 		ZIndex = 7,
 	}, card)
 	corner(iconFrame, 11)
-	stroke(iconFrame, gameItem.highlight and Theme.BorderHi or Theme.Border, 1, 0.3)
+	stroke(iconFrame, gameItem.highlight and Palette.PlumBorderBright or Palette.PlumBorder, 1, 0.3)
 
 	make("TextLabel", {
 		Name = "IconGlyph",
 		Size = UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = 1,
 		Text = gameItem.glyph,
-		TextColor3 = gameItem.highlight and Theme.Glow or Theme.TextMuted,
-		TextSize = 18,
+		TextColor3 = gameItem.highlight and Palette.RoseAccent or Palette.TextMuted,
+		TextSize = 15,
 		Font = Enum.Font.GothamBold,
 		ZIndex = 8,
 	}, iconFrame)
@@ -569,20 +539,20 @@ for i, gameItem in ipairs(games) do
 		Size = UDim2.new(0, 56, 0, 22),
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -12, 0.5, 0),
-		BackgroundColor3 = gameItem.highlight and Theme.AccentSoft or Theme.BgPrimary,
+		BackgroundColor3 = gameItem.highlight and Palette.CardHighlight or Palette.WindowBg,
 		BackgroundTransparency = 0.25,
 		BorderSizePixel = 0,
 		ZIndex = 7,
 	}, card)
 	corner(slotPill, 8)
-	stroke(slotPill, gameItem.highlight and Theme.BorderHi or Theme.Border, 1, 0.35)
+	stroke(slotPill, gameItem.highlight and Palette.PlumBorderBright or Palette.PlumBorder, 1, 0.3)
 
 	make("TextLabel", {
 		Name = "SlotLabel",
 		Size = UDim2.new(1, 0, 1, 0),
 		BackgroundTransparency = 1,
 		Text = gameItem.tag,
-		TextColor3 = gameItem.highlight and Theme.Glow or Theme.TextDim,
+		TextColor3 = gameItem.highlight and Palette.RoseAccent or Palette.TextFaint,
 		TextSize = 9,
 		Font = Enum.Font.GothamBold,
 		ZIndex = 8,
@@ -595,7 +565,7 @@ for i, gameItem in ipairs(games) do
 		Position = UDim2.new(0, 66, 0, 15),
 		BackgroundTransparency = 1,
 		Text = gameItem.title,
-		TextColor3 = Theme.Text,
+		TextColor3 = Palette.TextBright,
 		TextSize = 13,
 		Font = Enum.Font.GothamBold,
 		TextWrapped = true,
@@ -611,7 +581,7 @@ for i, gameItem in ipairs(games) do
 		Position = UDim2.new(0, 66, 0, 58),
 		BackgroundTransparency = 1,
 		Text = gameItem.sub,
-		TextColor3 = Theme.TextMuted,
+		TextColor3 = Palette.TextMuted,
 		TextSize = 11,
 		Font = Enum.Font.Gotham,
 		TextXAlignment = Enum.TextXAlignment.Left,
